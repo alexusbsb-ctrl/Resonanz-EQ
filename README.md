@@ -1,57 +1,66 @@
-# PhysEQ — equalizador VST3 com modelagem física
+# Resonanz EQ
 
-Equalizador paramétrico de 6 bandas em que **cada banda é um sistema massa-mola-amortecedor real**
-(`m·x'' + c·x' + k·x = F`), discretizado com a transformada bilinear (estrutura TPT / zero-delay feedback).
+Equalizador VST3 para Windows, desenvolvido em C++ com JUCE e CMake.
 
-| Grandeza física | Papel no EQ |
-|---|---|
-| rigidez da mola `k = ω0²` | frequência central |
-| amortecimento `c = ω0 / (A·Q)`, `A = 10^(dB/40)` | largura de banda (Q) — o ganho também altera o amortecimento |
-| força `F` | sinal de entrada |
-| velocidade da massa `v` | saída: `y = x + (G−1)·c·v` |
+## Conceito sonoro
 
-O resultado é exatamente o protótipo analógico "bell" (peaking), com resposta simétrica entre boost e cut.
-A interface anima, em câmera lenta, a massa/mola/amortecedor de cada banda usando a velocidade real da massa
-calculada no áudio (massa maior = grave, mola mais rígida = agudo).
+O Resonanz EQ foi estruturado como um equalizador de modelagem física inspirada em circuitos analógicos. Os modos **Passive Tube**, **Inductor** e **L-C Resonant** alteram o amortecimento/Q da seção de ressonância para sugerir diferentes comportamentos de circuitos. A implementação atual é uma primeira versão de protótipo: usa filtros IIR digitais com coeficientes recalculados em tempo real, não uma simulação SPICE ou um modelo completo de componentes não lineares.
 
-> Observação: o plugin é um **efeito** (EQ). A modelagem física está na estrutura dos filtros, não em síntese de som.
+## Recursos
 
-## Interface
-- Analisador de espectro em tempo real (pós-EQ) + curva de resposta combinada
-- Arraste os nós no gráfico: X = frequência, Y = ganho
-- Roda do mouse sobre um nó = Q · duplo clique = liga/desliga a banda
-- Knobs por banda (Freq / Gain / Q), controle de saída
+- Plugin VST3, Windows x64
+- Quatro bandas de tonalidade: Low Shelf, Low-Mid, High-Mid e High Shelf
+- Seção de ressonância ajustável (frequência, ganho e Q)
+- Filtros Low Cut e High Cut
+- Controle de saída
+- Três perfis de circuito
+- Parâmetros salvos no estado do plugin
+- Interface escura moderna com detalhes em verde-água
+- GitHub Actions para compilar e publicar o VST3 como artefato
 
-## Compilar no GitHub (recomendado)
-1. Crie um repositório e envie o conteúdo desta pasta (`git add . && git commit && git push`).
-2. Aba **Actions** → workflow **Build VST3** (roda sozinho a cada push; também em *Run workflow*).
-3. Ao terminar, baixe os artefatos `PhysEQ-Windows-VST3`, `PhysEQ-macOS-VST3` e `PhysEQ-Linux-VST3`.
+## Requisitos para compilar localmente
 
-Instalação do `PhysEQ.vst3` (é uma pasta/bundle):
-- **Windows:** `C:\Program Files\Common Files\VST3\`
-- **macOS:** `~/Library/Audio/Plug-Ins/VST3/` — binário sem assinatura: rode
-  `xattr -dr com.apple.quarantine PhysEQ.vst3` (a build é universal arm64 + x86_64)
-- **Linux:** `~/.vst3/`
+- Windows 10/11 x64
+- Visual Studio 2022 com workload **Desktop development with C++**
+- CMake 3.22 ou superior
+- Git
+- Conexão com a internet na primeira configuração (o CMake baixa JUCE 8.0.10)
 
-## Compilar localmente
-Requer CMake ≥ 3.22, compilador C++17 e internet (o CMake baixa o JUCE 8.0.4).
-```
-cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --config Release
-```
-O bundle fica em `build/PhysEQ_artefacts/.../VST3/PhysEQ.vst3`.
+## Compilação local
 
-## Estrutura
-```
-Source/PhysicalResonator.h   núcleo DSP (massa-mola-amortecedor + resposta em magnitude)
-Source/Params.h              parâmetros (6 bandas × on/freq/gain/Q + output)
-Source/PluginProcessor.*     processamento, suavização de parâmetros, FIFO do analisador
-Source/PluginEditor.*        janela principal
-Source/GraphComponent.h      espectro, curva, nós arrastáveis
-Source/BandCard.h            card de cada banda
-Source/SpringView.h          animação massa/mola/amortecedor
-Source/LookAndFeel.h         knobs, toggles e slider
+No Developer PowerShell for VS 2022, na pasta do projeto:
+
+```powershell
+cmake -S . -B build -A x64
+cmake --build build --config Release --target ResonanzEQ_VST3
 ```
 
-## Licença
-O JUCE é licenciado sob AGPLv3 ou licença comercial. Se for distribuir o plugin, escolha a licença adequada.
+O plugin gerado ficará em:
+
+```text
+build\ResonanzEQ_artefacts\Release\VST3\Resonanz EQ.vst3
+```
+
+Copie a pasta `.vst3` para:
+
+```text
+C:\Program Files\Common Files\VST3\
+```
+
+Depois, atualize a lista de plugins do seu DAW.
+
+## Compilar pelo GitHub
+
+1. Crie um repositório vazio no GitHub.
+2. Extraia este ZIP e envie todos os arquivos para a raiz do repositório.
+3. Abra a aba **Actions**.
+4. O workflow `Build Resonanz EQ (Windows)` será executado automaticamente em push ou pull request.
+5. Ao terminar, abra a execução e baixe o artefato `Resonanz-EQ-VST3-Windows`.
+
+## Observações técnicas importantes
+
+- O projeto é configurado intencionalmente apenas para Windows.
+- O workflow compila em Windows Server 2022 x64.
+- JUCE é obtido via FetchContent. Verifique os termos de licença da JUCE e os requisitos aplicáveis ao distribuir o plugin.
+- Esta é uma base funcional inicial para desenvolvimento. Antes de uso comercial, faça testes em DAWs diferentes, valide automação e estabilidade, e implemente suavização de parâmetros e atualização de coeficientes sem alocação/bloqueio no thread de áudio.
+- A versão inicial não inclui analisador FFT nem gráfico interativo da curva de resposta.
