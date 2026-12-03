@@ -6,13 +6,10 @@ class ResonanzEQAudioProcessor final : public juce::AudioProcessor
 public:
     ResonanzEQAudioProcessor();
     ~ResonanzEQAudioProcessor() override = default;
-
-    void prepareToPlay(double sampleRate, int samplesPerBlock) override;
+    void prepareToPlay(double, int) override;
     void releaseResources() override;
-    void reset() override;
-    bool isBusesLayoutSupported(const BusesLayout& layouts) const override;
+    bool isBusesLayoutSupported(const BusesLayout&) const override;
     void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
-
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override { return true; }
     const juce::String getName() const override { return JucePlugin_Name; }
@@ -27,17 +24,13 @@ public:
     void changeProgramName(int, const juce::String&) override {}
     void getStateInformation(juce::MemoryBlock&) override;
     void setStateInformation(const void*, int) override;
-
     juce::AudioProcessorValueTreeState parameters;
-
 private:
     using Filter = juce::dsp::IIR::Filter<float>;
-    juce::dsp::ProcessorDuplicator<Filter, juce::dsp::IIR::Coefficients<float>> lowShelf, lowMid, highMid, highShelf;
-    juce::dsp::IIR::Filter<float> resonantPeakL, resonantPeakR;
-    juce::dsp::IIR::Filter<float> lowCutL, lowCutR, highCutL, highCutR;
-
+    using Coefficients = juce::dsp::IIR::Coefficients<float>;
+    juce::dsp::ProcessorDuplicator<Filter, Coefficients> lowShelf, lowMid, highMid, highShelf;
+    Filter resonantPeakL, resonantPeakR, lowCutL, lowCutR, highCutL, highCutR;
     void updateFilters();
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
-
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ResonanzEQAudioProcessor)
 };

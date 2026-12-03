@@ -1,66 +1,29 @@
-# Resonanz EQ
+# Resonanz EQ — Windows VST3 (v1.0.1)
 
-Equalizador VST3 para Windows, desenvolvido em C++ com JUCE e CMake.
+## Correção C1083: JuceHeader.h
 
-## Conceito sonoro
+Esta versão chama explicitamente `juce_generate_juce_header(ResonanzEQ)` após `juce_add_plugin`. A função gera o `JuceHeader.h` e configura o diretório de inclusão gerado no target. O workflow faz a configuração CMake completa antes de compilar.
 
-O Resonanz EQ foi estruturado como um equalizador de modelagem física inspirada em circuitos analógicos. Os modos **Passive Tube**, **Inductor** e **L-C Resonant** alteram o amortecimento/Q da seção de ressonância para sugerir diferentes comportamentos de circuitos. A implementação atual é uma primeira versão de protótipo: usa filtros IIR digitais com coeficientes recalculados em tempo real, não uma simulação SPICE ou um modelo completo de componentes não lineares.
-
-## Recursos
-
-- Plugin VST3, Windows x64
-- Quatro bandas de tonalidade: Low Shelf, Low-Mid, High-Mid e High Shelf
-- Seção de ressonância ajustável (frequência, ganho e Q)
-- Filtros Low Cut e High Cut
-- Controle de saída
-- Três perfis de circuito
-- Parâmetros salvos no estado do plugin
-- Interface escura moderna com detalhes em verde-água
-- GitHub Actions para compilar e publicar o VST3 como artefato
-
-## Requisitos para compilar localmente
-
+## Requisitos
 - Windows 10/11 x64
-- Visual Studio 2022 com workload **Desktop development with C++**
+- Visual Studio 2022 com workload Desktop development with C++
 - CMake 3.22 ou superior
-- Git
-- Conexão com a internet na primeira configuração (o CMake baixa JUCE 8.0.10)
+- Git e internet na primeira configuração para baixar JUCE 8.0.10
 
-## Compilação local
-
-No Developer PowerShell for VS 2022, na pasta do projeto:
-
+## Compilar localmente
+No Developer PowerShell for VS 2022, na raiz do projeto:
 ```powershell
 cmake -S . -B build -A x64
-cmake --build build --config Release --target ResonanzEQ_VST3
+cmake --build build --config Release --target ResonanzEQ_VST3 --parallel
 ```
+Saída esperada:
+`build\\ResonanzEQ_artefacts\\Release\\VST3\\Resonanz EQ.vst3`
 
-O plugin gerado ficará em:
+## GitHub Actions
+Substitua os arquivos do repositório pelo conteúdo deste ZIP, faça commit/push e abra Actions. Baixe o artefato `Resonanz-EQ-VST3-Windows` após a execução.
 
-```text
-build\ResonanzEQ_artefacts\Release\VST3\Resonanz EQ.vst3
-```
+## Recursos
+Low Shelf, Low-Mid, High-Mid, High Shelf, Resonance (freq/gain/Q), Low Cut, High Cut, Output e perfis Passive Tube, Inductor e L-C Resonant.
 
-Copie a pasta `.vst3` para:
-
-```text
-C:\Program Files\Common Files\VST3\
-```
-
-Depois, atualize a lista de plugins do seu DAW.
-
-## Compilar pelo GitHub
-
-1. Crie um repositório vazio no GitHub.
-2. Extraia este ZIP e envie todos os arquivos para a raiz do repositório.
-3. Abra a aba **Actions**.
-4. O workflow `Build Resonanz EQ (Windows)` será executado automaticamente em push ou pull request.
-5. Ao terminar, abra a execução e baixe o artefato `Resonanz-EQ-VST3-Windows`.
-
-## Observações técnicas importantes
-
-- O projeto é configurado intencionalmente apenas para Windows.
-- O workflow compila em Windows Server 2022 x64.
-- JUCE é obtido via FetchContent. Verifique os termos de licença da JUCE e os requisitos aplicáveis ao distribuir o plugin.
-- Esta é uma base funcional inicial para desenvolvimento. Antes de uso comercial, faça testes em DAWs diferentes, valide automação e estabilidade, e implemente suavização de parâmetros e atualização de coeficientes sem alocação/bloqueio no thread de áudio.
-- A versão inicial não inclui analisador FFT nem gráfico interativo da curva de resposta.
+## Nota técnica
+Os perfis são uma aproximação digital inspirada em circuitos analógicos, não uma simulação física completa de componentes não lineares. Esta versão ainda precisa de testes em DAWs e validação de áudio/automação antes de distribuição comercial. Verifique a licença JUCE antes de distribuir.
