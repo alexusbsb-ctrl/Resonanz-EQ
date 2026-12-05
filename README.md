@@ -13,6 +13,8 @@ saturação dielétrica. O knob **CHARACTER** controla o quanto esse comportamen
 - Proteção na saída do `processBlock`: `ScopedNoDenormals`, remoção de NaN/Inf, flush de denormals,
   reset automático dos filtros em caso de instabilidade e clamp final em ±1.0
 - Medidores de saída e redução de ganho
+- Presets de fábrica (menu no topo e lista de programas do DAW): Voz, Guitarra, Violão, Baixo,
+  Bateria, Teclado, Sopros, Violino, Sanfona e Percussão (definidos em `Source/Presets.h`)
 
 ## Compilar no GitHub (Windows)
 1. Crie um repositório e envie esta pasta.

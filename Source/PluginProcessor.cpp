@@ -110,5 +110,39 @@ void ResonanzAudioProcessor::setStateInformation (const void* data, int size)
         if (xml->hasTagName (apvts.state.getType())) apvts.replaceState (juce::ValueTree::fromXml (*xml));
 }
 
+const juce::String ResonanzAudioProcessor::getProgramName (int index)
+{
+    return juce::isPositiveAndBelow (index, rz::numFactoryPresets) ? juce::String::fromUTF8 (rz::factoryPresets[index].name) : juce::String();
+}
+
+void ResonanzAudioProcessor::setCurrentProgram (int index)
+{
+    if (! juce::isPositiveAndBelow (index, rz::numFactoryPresets)) return;
+    currentProgram = index;
+    const auto& pr = rz::factoryPresets[index];
+    auto set = [this] (const juce::String& id, float v)
+    {
+        if (auto* prm = apvts.getParameter (id))
+        {
+            prm->beginChangeGesture();
+            prm->setValueNotifyingHost (prm->convertTo0to1 (v));
+            prm->endChangeGesture();
+        }
+    };
+    for (int b = 0; b < numBands; ++b)
+    {
+        const auto& pb = pr.b[b];
+        set (pid (b, "on"), pb.on ? 1.0f : 0.0f);
+        set (pid (b, "type"), (float) pb.type);
+        set (pid (b, "freq"), pb.freq);
+        set (pid (b, "gain"), pb.gain);
+        set (pid (b, "q"), pb.q);
+    }
+    set ("character", pr.character);
+    set ("input", pr.input);
+    set ("output", pr.output);
+    updateHostDisplay();
+}
+
 juce::AudioProcessorEditor* ResonanzAudioProcessor::createEditor() { return new ResonanzAudioProcessorEditor (*this); }
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new ResonanzAudioProcessor(); }

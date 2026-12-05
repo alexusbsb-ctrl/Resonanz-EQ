@@ -52,6 +52,7 @@ private:
     std::vector<std::unique_ptr<SA>> sAtt;
     std::vector<std::unique_ptr<BA>> bAtt;
     std::vector<std::unique_ptr<CA>> cAtt;
+    juce::ComboBox presetBox;
     juce::Rectangle<int> meterArea;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ResonanzAudioProcessorEditor)
 };

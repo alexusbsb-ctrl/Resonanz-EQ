@@ -1,6 +1,7 @@
 #pragma once
 #include <JuceHeader.h>
 #include "ResonanzDSP.h"
+#include "Presets.h"
 
 class ResonanzAudioProcessor : public juce::AudioProcessor
 {
@@ -17,10 +18,10 @@ public:
     bool acceptsMidi() const override { return false; }
     bool producesMidi() const override { return false; }
     double getTailLengthSeconds() const override { return 0.0; }
-    int getNumPrograms() override { return 1; }
-    int getCurrentProgram() override { return 0; }
-    void setCurrentProgram (int) override {}
-    const juce::String getProgramName (int) override { return {}; }
+    int getNumPrograms() override { return rz::numFactoryPresets; }
+    int getCurrentProgram() override { return currentProgram; }
+    void setCurrentProgram (int index) override;
+    const juce::String getProgramName (int index) override;
     void changeProgramName (int, const juce::String&) override {}
     void getStateInformation (juce::MemoryBlock&) override;
     void setStateInformation (const void*, int) override;
@@ -32,6 +33,7 @@ public:
     std::atomic<float> outPeakDb { -100.0f }, grDb { 0.0f };
 
 private:
+    int currentProgram = 0;
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     rz::PhysicalBand bands[numBands];
     rz::SafetyLimiter limiter;

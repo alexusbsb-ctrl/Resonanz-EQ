@@ -165,6 +165,12 @@ ResonanzAudioProcessorEditor::ResonanzAudioProcessorEditor (ResonanzAudioProcess
     auto* clip = toggles.add (new juce::ToggleButton ("Soft Clip"));
     addAndMakeVisible (clip); bAtt.push_back (std::make_unique<BA> (p.apvts, "clip", *clip));
 
+    for (int i = 0; i < p.getNumPrograms(); ++i) presetBox.addItem (p.getProgramName (i), i + 1);
+    presetBox.setSelectedId (p.getCurrentProgram() + 1, juce::dontSendNotification);
+    presetBox.setTextWhenNothingSelected ("Presets");
+    presetBox.onChange = [this] { if (const int id = presetBox.getSelectedId(); id > 0) proc.setCurrentProgram (id - 1); };
+    addAndMakeVisible (presetBox);
+
     setResizable (true, true);
     setResizeLimits (900, 600, 1800, 1200);
     setSize (1100, 680);
@@ -199,7 +205,9 @@ void ResonanzAudioProcessorEditor::paint (juce::Graphics& g)
 
 void ResonanzAudioProcessorEditor::resized()
 {
-    auto r = getLocalBounds().reduced (16); r.removeFromTop (34);
+    auto r = getLocalBounds().reduced (16);
+    presetBox.setBounds (r.getRight() - 220, r.getY() + 4, 220, 24);
+    r.removeFromTop (34);
     auto bottom = r.removeFromBottom (210);
     meterArea = r.removeFromRight (60); r.removeFromRight (10);
     curve.setBounds (r.reduced (0, 4));
