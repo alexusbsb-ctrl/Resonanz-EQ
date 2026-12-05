@@ -16,7 +16,7 @@ saturação dielétrica. O knob **CHARACTER** controla o quanto esse comportamen
 
 ## Compilar no GitHub (Windows)
 1. Crie um repositório e envie esta pasta.
-2. O workflow `.github/workflows/build-windows.yml` roda automaticamente (ou em Actions → Run workflow).
+2. O workflow `.github/workflows/build-windows.yml` usa o runner fixo `windows-2022`, que inclui Visual Studio 2022 e as ferramentas C++ necessárias. Ele roda automaticamente (ou em Actions → Run workflow).
 3. Baixe o artefato **ResonanzEQ-VST3-Windows-x64** e copie `Resonanz EQ.vst3` para
    `C:\Program Files\Common Files\VST3`.
 
